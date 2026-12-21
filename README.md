@@ -4,7 +4,7 @@
 
 > Ask any Biology question. Get a clear, cited answer. Or type what you *think* you understand — and get corrected.
 
-🚀 **[Live Demo on Hugging Face Spaces](https://huggingface.co/spaces/chay123-crypto/NeetWise)** · 🟢 Monitored Via Gitub CI/CD Actions that health checks by sending ping messages 5 minutes once.
+🚀 **[Live Demo on Hugging Face Spaces](https://huggingface.co/spaces/chay123-crypto/NeetWise)** · 🟢 Monitored via GitHub Actions keep-alive pings every 5 minutes.
 
 ---
 
@@ -61,9 +61,10 @@ An out-of-domain guard is also in place — if the best reranker score is below 
 | Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
 | Feedback storage | Amazon DynamoDB (answer feedback and chunk vote totals) |
 | Framework | Flask + LangChain |
+| Frontend | HTML (Jinja2) + Tailwind CSS v4 + TypeScript |
 | Deployment | Hugging Face Spaces (Docker) |
 | Streaming | Server-Sent Events (SSE) |
-| Monitoring | UptimeRobot (5-min interval health checks) |
+| Monitoring | GitHub Actions keep-alive cron & UptimeRobot (5-min interval) |
 
 ---
 
@@ -154,7 +155,13 @@ python app.py
 
 The app will be available at `http://localhost:7860`.
 
-> **Note:** On first run, the vectorstore is built from the PDFs and saved to `index/`. Subsequent runs load it directly.
+> **Note:** On first run, the vectorstore is built from the PDFs and saved to `data/index/` (with cached documents in `data/all_docs.pkl`). Subsequent runs load it directly.
+
+If you edit the frontend script in `static/main.ts`, recompile it to `static/main.js` with:
+```bash
+npm install
+npx tsc
+```
 
 ---
 
@@ -162,25 +169,38 @@ The app will be available at `http://localhost:7860`.
 
 ```
 NeetWise/
-├── app.py          # Flask routes, SSE streaming
-├── chains.py       # RAG chains, misconception detection, citation logic
-├── retriever.py    # BM25 + FAISS ensemble, cross-encoder setup
-├── vectorstore.py  # FAISS index build/load
-├── loaders.py      # PDF loading and chunking
-├── config.py       # Models, paths, chapter map
-├── evaluation.py   # Retrieval evaluation utilities
-├── db_logger.py    # DynamoDB answer logging and feedback endpoint storage
-├── chunk_stats.py  # Chunk vote totals and feedback-based reranking
-├── ddb_tables/     # DynamoDB table creation definitions
-├── templates/      # HTML frontend
-└── index/          # Saved FAISS index (generated on first run)
+├── app.py                   # Flask routes, SSE streaming
+├── backend/
+│   ├── __init__.py
+│   ├── chains.py            # RAG chains, misconception detection, citation logic
+│   ├── retriever.py         # BM25 + FAISS ensemble, cross-encoder setup
+│   ├── vectorstore.py       # FAISS index build/load
+│   ├── loaders.py           # PDF loading and chunking
+│   ├── config.py            # Models, paths, chapter map
+│   ├── evaluation.py        # Retrieval evaluation utilities (RAGAS)
+│   ├── db_logger.py         # DynamoDB answer logging and feedback storage
+│   └── chunk_stats.py       # Chunk vote totals and feedback-based reranking
+├── data/
+│   ├── all_docs.pkl         # Cached NCERT document store
+│   └── index/               # Saved FAISS index (generated on first run)
+├── ddb_tables/              # DynamoDB table creation definitions
+├── static/
+│   ├── main.ts              # Frontend TypeScript source
+│   └── main.js              # Compiled JS served by Flask
+├── templates/
+│   └── index.html           # Responsive Tailwind CSS v4 frontend
+├── .github/workflows/       # Scheduled keep-alive ping workflow
+├── Dockerfile               # Container config for deployment
+├── package.json             # TypeScript dev dependency
+├── tsconfig.json            # TypeScript compiler config
+└── requirements.txt         # Python dependencies
 ```
 
 ---
 
 ## Evaluation
 
-The RAG pipeline was evaluated using [RAGAS](https://docs.ragas.io/) on a set of 6 biology questions from different chapters across 11th and 12th with ground-truth answers drawn from NCERT content (implemented in `evaluation.py` via the `evaluate_results` function — backend only, not surfaced in the UI):
+The RAG pipeline was evaluated using [RAGAS](https://docs.ragas.io/) on a set of 6 biology questions from different chapters across 11th and 12th with ground-truth answers drawn from NCERT content (implemented in `backend/evaluation.py` via the `evaluate_results` function — backend only, not surfaced in the UI):
 
 | Metric | Score |
 |---|---|
@@ -199,7 +219,6 @@ The RAG pipeline was evaluated using [RAGAS](https://docs.ragas.io/) on a set of
 - Answers are limited to NCERT content — advanced or competitive-level biology beyond the syllabus won't be covered
 - The app runs on CPU; reranking adds a small latency per query
 - Currently supports English and Hinglish only
-- UI is not responsive — does not render well on mobile screens
 
 ---
 
@@ -211,13 +230,12 @@ Live uptime is monitored via [UptimeRobot](https://uptimerobot.com), which pings
 
 ## Future Improvements
 
-- **Responsive / Mobile UI** — the current frontend is desktop-only and breaks on smaller screens; a redesign using a mobile-first framework (Tailwind CSS or React) is planned
 - **React or Next.js frontend** — replace Jinja/HTML templates with a proper component-based UI for better UX and maintainability
 - **Multi-subject support** — extend the knowledge base to Physics and Chemistry for full NEET coverage
 - **Chat history** — add conversational memory so students can ask follow-up questions in context
 - **Quiz mode** — auto-generate MCQs from retrieved chunks to help students self-test
-- **Evaluation dashboard** — wire up `evaluation.py` to a visible benchmark tracking retrieval quality (MRR, NDCG) over time
-- **Replace pickle store** — migrate `all_docs.pkl` to JSON/Parquet to remove the HuggingFace security flag
+- **Evaluation dashboard** — wire up `backend/evaluation.py` to a visible benchmark tracking retrieval quality (MRR, NDCG) over time
+- **Replace pickle store** — migrate `data/all_docs.pkl` to JSON/Parquet to remove the HuggingFace security flag
 
 ---
 
