@@ -152,7 +152,7 @@ document.getElementById('mainForm').addEventListener('submit',function(e)
                         const data=JSON.parse(raw)
                         if(data.token)
                         {
-                            loader.style.display = 'none' 
+                            loader.style.display='none' 
                             const answerbox=document.getElementById('answerText')
                             buffer+=data.token
                             answerbox.innerHTML=buffer
