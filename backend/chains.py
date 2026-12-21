@@ -1,8 +1,8 @@
 from langchain_core.prompts import PromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 from langchain_core.output_parsers import StrOutputParser
-from src.config import CHAPTER_MAP
-from src.chunk_stats import chunk_id,rerank_with_feedback
+from backend.config import CHAPTER_MAP
+from backend.chunk_stats import chunk_id,rerank_with_feedback
 
 CHAPTER_MAP_BY_FILENAME = {
     path.replace("\\", "/").rsplit("/", 1)[-1].casefold(): chapter

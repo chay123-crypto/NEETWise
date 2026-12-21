@@ -1,7 +1,7 @@
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
-from src.config import EMBEDDINGS_MODEL,FAISS_INDEX_PATH,PDF_FOLDERS
-from src.loaders import load_pdfs,chunker
+from backend.config import EMBEDDINGS_MODEL,FAISS_INDEX_PATH,PDF_FOLDERS
+from backend.loaders import load_pdfs,chunker
 import pickle
 import os
 
