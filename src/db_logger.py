@@ -3,7 +3,7 @@ import uuid
 import os
 import boto3
 from boto3.dynamodb.conditions import Key
-from chunk_stats import record_votes
+from src.chunk_stats import record_votes
 
 TABLE_NAME=os.environ.get("DDB_TABLE","neetwise_feedback")
 REGION = os.environ.get("AWS_REGION", "ap-south-1")

@@ -2,9 +2,9 @@ from ragas import evaluate
 from ragas.metrics import faithfulness,answer_relevancy,context_precision
 from datasets import Dataset
 from langchain_groq import ChatGroq
-from chains import ask_ncert
+from src.chains import ask_ncert
 from langchain_community.embeddings import HuggingFaceEmbeddings
-from config import EVALUATOR_MODEL,EVAL_EMBEDDING,GROQ_API_KEY
+from src.config import EVALUATOR_MODEL,EVAL_EMBEDDING,GROQ_API_KEY
 
 QUESTIONS=[
     "What is the defining characteristic that separates Archaebacteria from Eubacteria?",

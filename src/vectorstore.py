@@ -1,12 +1,12 @@
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
-from config import EMBEDDINGS_MODEL,FAISS_INDEX_PATH,PDF_FOLDERS
-from loaders import load_pdfs,chunker
+from src.config import EMBEDDINGS_MODEL,FAISS_INDEX_PATH,PDF_FOLDERS
+from src.loaders import load_pdfs,chunker
 import pickle
 import os
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DOCS_PKL = os.path.join(BASE_DIR, "all_docs.pkl")
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOCS_PKL = os.path.join(BASE_DIR, "data", "all_docs.pkl")
 
 def build_or_load():
     embeddings=HuggingFaceEmbeddings(model_name=EMBEDDINGS_MODEL,model_kwargs={'device':'cpu'})

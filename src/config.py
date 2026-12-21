@@ -15,12 +15,12 @@ EVALUATOR_MODEL="meta-llama/llama-4-scout-17b-16e-instruct"
 EVAL_EMBEDDING="all-MiniLM-L6-v2"
 
 # --- Paths ---
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PDF_FOLDERS = [
     os.path.join(BASE_DIR, "datasets", "kebo1dd"),
     os.path.join(BASE_DIR, "datasets", "lebo1dd"),
 ]
-FAISS_INDEX_PATH = os.path.join(BASE_DIR, "index", "neet_bio_faiss_index")
+FAISS_INDEX_PATH = os.path.join(BASE_DIR, "data", "index", "neet_bio_faiss_index")
 
 # --- Retriever Settings ---
 BM25_K=5

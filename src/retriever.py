@@ -1,5 +1,5 @@
 from langchain_groq import ChatGroq
-from config import LLM_MODEL,GROQ_API_KEY,LLM_TEMPERATURE,CROSS_ENCODER_MODEL,FAISS_K,BM25_K,ENSEMBLE_WEIGHTS,LLM_MAX_TOKENS
+from src.config import LLM_MODEL,GROQ_API_KEY,LLM_TEMPERATURE,CROSS_ENCODER_MODEL,FAISS_K,BM25_K,ENSEMBLE_WEIGHTS,LLM_MAX_TOKENS
 from sentence_transformers import CrossEncoder
 from langchain_community.retrievers import BM25Retriever
 from langchain_classic.retrievers import EnsembleRetriever
