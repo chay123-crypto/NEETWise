@@ -184,6 +184,10 @@ NeetWise/
 │   ├── all_docs.pkl         # Cached NCERT document store
 │   └── index/               # Saved FAISS index (generated on first run)
 ├── ddb_tables/              # DynamoDB table creation definitions
+├── eval/
+│   ├── questions.csv        # 20-question NCERT Biology evaluation set
+│   ├── results.csv          # Per-question answers, retrieved chunks & RAGAS scores
+│   └── run_eval.py          # Standalone RAGAS evaluation script
 ├── static/
 │   ├── main.ts              # Frontend TypeScript source
 │   └── main.js              # Compiled JS served by Flask
@@ -200,17 +204,16 @@ NeetWise/
 
 ## Evaluation
 
-The RAG pipeline was evaluated using [RAGAS](https://docs.ragas.io/) on a set of 6 biology questions from different chapters across 11th and 12th with ground-truth answers drawn from NCERT content (implemented in `backend/evaluation.py` via the `evaluate_results` function — backend only, not surfaced in the UI):
+The RAG pipeline was evaluated using [RAGAS](https://docs.ragas.io/) via [`eval/run_eval.py`](./eval/run_eval.py) on **20 NCERT Biology questions** covering 20 chapters across Class 11 and Class 12 ([`eval/questions.csv`](./eval/questions.csv)) with `openai/gpt-oss-20b` (feedback reranking disabled, `AnswerRelevancy(strictness=1)`):
 
-| Metric | Score |
-|---|---|
-| Faithfulness | **0.9487** |
-| Answer Relevancy | **0.9325** |
-| Context Precision | **0.8333** |
+| Metric | Score | Scored |
+|---|---|---|
+| Faithfulness | **0.8197** | 18 / 20 |
+| Answer Relevancy | **0.9340** | 20 / 20 |
 
-- **Faithfulness (0.95)** — answers are closely grounded in the retrieved NCERT chunks with minimal hallucination.
-- **Answer Relevancy (0.93)** — responses are highly relevant to the questions asked.
-- **Context Precision (0.83)** — the retriever surfaces the right chunks for the majority of queries.
+- **Answer Relevancy (0.9340)** — all 20 answers scored high on relevance to the biology questions asked.
+- **Faithfulness (0.8197)** — 18 of 20 answers were scored (`Q4` and `Q11` hit `LLMDidNotFinishException` during judge generation).
+- Full per-question answers, retrieved chunks, and scores are recorded in [`eval/results.csv`](./eval/results.csv). (An earlier 6-question benchmark helper also exists in `backend/evaluation.py`.)
 
 ---
 
