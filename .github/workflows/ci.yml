@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Python syntax & data file check
+        run: |
+          python -m py_compile app.py backend/*.py eval/run_eval.py
+          python -c "import json, csv; json.load(open('ddb_tables/feedback_tables.json')); json.load(open('ddb_tables/chunk_table.json')); list(csv.DictReader(open('eval/questions.csv', encoding='utf-8')))"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: TypeScript typecheck
+        run: |
+          npm ci
+          npx tsc --noEmit
