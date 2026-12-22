@@ -44,10 +44,11 @@ def explanation():
     input=request.form['questionInput']
     if not input.strip():
         return jsonify({"error":"No input provided"}),400
-    answer,citations,chunk_ids=answer_with_cite(input,retriever,ce,llm,lang=lang,answer_mode=answer_mode)
     languages=['English','Hinglish']
-    answer_mode=['Normal','Simple']
+    answer_modes=['Normal','Simple']
     lang=lang if lang in languages else 'English'
+    answer_mode=answer_mode if answer_mode in answer_modes else 'Normal'
+    answer,citations,chunk_ids=answer_with_cite(input,retriever,ce,llm,lang=lang,answer_mode=answer_mode)
 
     def generate():
         full_answer=""
