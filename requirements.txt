@@ -14,3 +14,4 @@ pypdf
 datasets
 dotenv
 flask
+boto3
